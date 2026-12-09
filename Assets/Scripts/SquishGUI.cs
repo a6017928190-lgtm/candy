@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Resolution independent Traditional Chinese game UI, no imported font or external UI plug-in.</summary>
+/// <summary>Resolution-independent Traditional Chinese game UI.</summary>
 public static class SquishGUI
 {
     static Font font;
@@ -23,6 +23,9 @@ public static class SquishGUI
     static void Init()
     {
         if (font != null) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        font = Resources.Load<Font>("Fonts/NotoSansCJKtc-Regular");
+#else
         try
         {
             string[] installed = Font.GetOSInstalledFontNames();
@@ -34,6 +37,7 @@ public static class SquishGUI
             if(chosen!=null)font=Font.CreateDynamicFontFromOSFont(chosen,28);
         }
         catch(Exception ex) { Debug.LogWarning("Chinese font discovery: "+ex.Message); }
+#endif
         if(font==null)font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         textStyle=new GUIStyle(GUI.skin.label) { font=font,alignment=TextAnchor.MiddleLeft,wordWrap=true };
     }

@@ -38,6 +38,8 @@ jobs:
           allowDirtyBuild: true
       - name: Verify WebGL output
         run: test -s build/WebGL/candy/index.html
+      - name: Include font license
+        run: cp Assets/Resources/Fonts/OFL-NotoSansCJK.txt build/WebGL/candy/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/WebGL/candy

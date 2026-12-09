@@ -99,7 +99,8 @@ public static class SquishArt
         if (parent != null) o.transform.SetParent(parent, false);
         o.transform.localPosition = localPosition; o.transform.localScale = new Vector3(radius * 2f, height * .5f, radius * 2f);
         o.GetComponent<Renderer>().sharedMaterial = material;
-        Collider temporary=o.GetComponent<Collider>();if(temporary!=null){temporary.enabled=false;UnityEngine.Object.Destroy(temporary);}
+        // Keep the collider Unity creates for cylinder primitives in stripped player builds.
+        CapsuleCollider temporary=o.GetComponent<CapsuleCollider>();if(temporary!=null){temporary.enabled=false;UnityEngine.Object.Destroy(temporary);}
         return o;
     }
     public static GameObject Ring(string name, Transform parent, Vector3 local, float radius, float thickness, Material mat)

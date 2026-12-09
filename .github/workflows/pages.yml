@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      use_prebuilt:
+        description: Deploy the WebGL build from the webgl branch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ !inputs.use_prebuilt }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,8 +42,22 @@ jobs:
         with:
           path: build/WebGL/candy
 
+  prebuilt:
+    if: ${{ inputs.use_prebuilt }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: webgl
+      - name: Verify WebGL output
+        run: test -s index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
   deploy:
-    needs: build
+    needs: [build, prebuilt]
+    if: ${{ always() && (needs.build.result == 'success' || needs.prebuilt.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
